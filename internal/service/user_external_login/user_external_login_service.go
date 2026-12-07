@@ -163,36 +163,30 @@ func (us *UserExternalLoginService) ExternalLogin(
 		}
 	}
 
-	// cache external user info, waiting for user enter email address.
-	if len(externalUserInfo.Email) == 0 {
-		bindingKey := token.GenerateToken()
-		err = us.userExternalLoginRepo.SetCacheUserExternalLoginInfo(ctx, bindingKey, externalUserInfo)
+	// Providers that return an email still have to pass the domain allow list and
+	// must not collide with an existing account. An empty email is allowed:
+	// the user enters the site directly instead of being asked to set one.
+	if len(externalUserInfo.Email) > 0 {
+		siteInfo, err := us.siteInfoCommonService.GetSiteLogin(ctx)
 		if err != nil {
 			return nil, err
 		}
-		return &schema.UserExternalLoginResp{BindingKey: bindingKey}, nil
-	}
+		if !checker.EmailInAllowEmailDomain(externalUserInfo.Email, siteInfo.AllowEmailDomains) {
+			log.Debugf("email domain not allowed: %s", externalUserInfo.Email)
+			return &schema.UserExternalLoginResp{
+				ErrTitle: translator.Tr(handler.GetLangByCtx(ctx), reason.UserAccessDenied),
+				ErrMsg:   translator.Tr(handler.GetLangByCtx(ctx), reason.EmailIllegalDomainError),
+			}, nil
+		}
 
-	// check whether site allow register or not
-	siteInfo, err := us.siteInfoCommonService.GetSiteLogin(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if !checker.EmailInAllowEmailDomain(externalUserInfo.Email, siteInfo.AllowEmailDomains) {
-		log.Debugf("email domain not allowed: %s", externalUserInfo.Email)
-		return &schema.UserExternalLoginResp{
-			ErrTitle: translator.Tr(handler.GetLangByCtx(ctx), reason.UserAccessDenied),
-			ErrMsg:   translator.Tr(handler.GetLangByCtx(ctx), reason.EmailIllegalDomainError),
-		}, nil
-	}
-
-	if _, exist, err := us.userRepo.GetByEmail(ctx, externalUserInfo.Email); err != nil {
-		return nil, err
-	} else if exist {
-		return &schema.UserExternalLoginResp{
-			ErrTitle: translator.Tr(handler.GetLangByCtx(ctx), reason.UserAccessDenied),
-			ErrMsg:   translator.Tr(handler.GetLangByCtx(ctx), reason.UserAccessDenied),
-		}, nil
+		if _, exist, err := us.userRepo.GetByEmail(ctx, externalUserInfo.Email); err != nil {
+			return nil, err
+		} else if exist {
+			return &schema.UserExternalLoginResp{
+				ErrTitle: translator.Tr(handler.GetLangByCtx(ctx), reason.UserAccessDenied),
+				ErrMsg:   translator.Tr(handler.GetLangByCtx(ctx), reason.UserAccessDenied),
+			}, nil
+		}
 	}
 	// if user is not a member, register a new user
 	oldUserInfo, err := us.registerNewUser(ctx, externalUserInfo)
@@ -205,7 +199,7 @@ func (us *UserExternalLoginService) ExternalLogin(
 		return nil, err
 	}
 
-	// If user login with external account and email is exist, active user directly.
+	// Activate the account so the OAuth user can enter the site, even when no email was returned.
 	newMailStatus, err := us.activeUser(ctx, oldUserInfo, externalUserInfo)
 	if err != nil {
 		log.Error(err)
