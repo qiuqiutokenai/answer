@@ -255,6 +255,9 @@ const Users: FC = () => {
             <th style={{ width: '15%' }} className="min-w-15">
               {t('email')}
             </th>
+            <th style={{ width: '14%' }} className="min-w-15">
+              {t('external_id')}
+            </th>
             <th className="text-nowrap" style={{ width: '12%' }}>
               {t('created_at')}
             </th>
@@ -297,6 +300,9 @@ const Users: FC = () => {
                 </td>
                 <td>{formatCount(user.rank)}</td>
                 <td className="text-break">{user.e_mail}</td>
+                <td className="text-break font-monospace small">
+                  {user.external_id || '—'}
+                </td>
                 <td>
                   <FormatTime time={user.created_at} />
                 </td>

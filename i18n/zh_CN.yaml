@@ -1933,6 +1933,7 @@ ui:
       title: 用户
       name: 名称
       email: 邮箱
+      external_id: 外部 ID
       reputation: 声望
       created_at: 创建时间
       delete_at: 删除时间

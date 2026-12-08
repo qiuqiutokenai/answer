@@ -49,6 +49,7 @@ type UserExternalLoginRepo interface {
 	UpdateInfo(ctx context.Context, userInfo *entity.UserExternalLogin) (err error)
 	GetByExternalID(ctx context.Context, provider, externalID string) (userInfo *entity.UserExternalLogin, exist bool, err error)
 	GetByUserID(ctx context.Context, provider, userID string) (userInfo *entity.UserExternalLogin, exist bool, err error)
+	GetByUserIDs(ctx context.Context, userIDs []string) (resp []*entity.UserExternalLogin, err error)
 	GetUserExternalLoginList(ctx context.Context, userID string) (resp []*entity.UserExternalLogin, err error)
 	DeleteUserExternalLogin(ctx context.Context, userID, externalID string) (err error)
 	DeleteUserExternalLoginByUserID(ctx context.Context, userID string) (err error)

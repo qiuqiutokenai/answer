@@ -557,7 +557,47 @@ func (us *UserAdminService) GetUserPage(ctx context.Context, req *schema.GetUser
 		resp = append(resp, t)
 	}
 	us.setUserRoleInfo(ctx, resp)
+	us.setUserExternalID(ctx, resp)
 	return pager.NewPageModel(total, resp), nil
+}
+
+// connectorBasicProvider is the slug stored for connector-basic (通用连接器).
+const connectorBasicProvider = "basic"
+
+func (us *UserAdminService) setUserExternalID(ctx context.Context, resp []*schema.GetUserPageResp) {
+	if len(resp) == 0 {
+		return
+	}
+	userIDs := make([]string, 0, len(resp))
+	for _, u := range resp {
+		userIDs = append(userIDs, u.UserID)
+	}
+	logins, err := us.userExternalLoginRepo.GetByUserIDs(ctx, userIDs)
+	if err != nil {
+		log.Error(err)
+		return
+	}
+	externalIDs := connectorBasicExternalIDs(logins)
+	for _, u := range resp {
+		u.ExternalID = externalIDs[u.UserID]
+	}
+}
+
+// connectorBasicExternalIDs returns each user's newest connector-basic external id.
+func connectorBasicExternalIDs(logins []*entity.UserExternalLogin) map[string]string {
+	externalIDs := make(map[string]string)
+	updatedAt := make(map[string]time.Time)
+	for _, login := range logins {
+		if login == nil || login.Provider != connectorBasicProvider || len(login.ExternalID) == 0 {
+			continue
+		}
+		if prev, ok := updatedAt[login.UserID]; ok && !login.UpdatedAt.After(prev) {
+			continue
+		}
+		externalIDs[login.UserID] = login.ExternalID
+		updatedAt[login.UserID] = login.UpdatedAt
+	}
+	return externalIDs
 }
 
 func (us *UserAdminService) setUserRoleInfo(ctx context.Context, resp []*schema.GetUserPageResp) {

@@ -1974,6 +1974,7 @@ ui:
       title: Users
       name: Name
       email: Email
+      external_id: External ID
       reputation: Reputation
       created_at: Created time
       delete_at: Deleted time

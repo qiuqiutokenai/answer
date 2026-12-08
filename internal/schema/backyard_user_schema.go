@@ -114,6 +114,8 @@ type GetUserPageResp struct {
 	Username string `json:"username"`
 	// email
 	EMail string `json:"e_mail"`
+	// external id of the generic connector
+	ExternalID string `json:"external_id"`
 	// rank
 	Rank int `json:"rank"`
 	// user status(normal,suspended,deleted,inactive)

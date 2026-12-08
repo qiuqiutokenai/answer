@@ -84,6 +84,20 @@ func (ur *userExternalLoginRepo) GetByUserID(ctx context.Context, provider, user
 	return
 }
 
+// GetByUserIDs get external login rows for the given users.
+func (ur *userExternalLoginRepo) GetByUserIDs(ctx context.Context, userIDs []string) (
+	resp []*entity.UserExternalLogin, err error) {
+	resp = make([]*entity.UserExternalLogin, 0)
+	if len(userIDs) == 0 {
+		return resp, nil
+	}
+	err = ur.data.DB.Context(ctx).In("user_id", userIDs).Find(&resp)
+	if err != nil {
+		err = errors.InternalServer(reason.DatabaseError).WithError(err).WithStack()
+	}
+	return
+}
+
 // GetUserExternalLoginList get by external ID
 func (ur *userExternalLoginRepo) GetUserExternalLoginList(ctx context.Context, userID string) (
 	resp []*entity.UserExternalLogin, err error) {

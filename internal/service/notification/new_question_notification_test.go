@@ -774,6 +774,11 @@ func (newQuestionNotificationTestUserExternalLoginRepo) GetByUserID(
 	return nil, false, nil
 }
 
+func (newQuestionNotificationTestUserExternalLoginRepo) GetByUserIDs(
+	context.Context, []string) ([]*entity.UserExternalLogin, error) {
+	return nil, nil
+}
+
 func (newQuestionNotificationTestUserExternalLoginRepo) GetUserExternalLoginList(
 	context.Context, string) ([]*entity.UserExternalLogin, error) {
 	return nil, nil

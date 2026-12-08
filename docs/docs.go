@@ -10712,6 +10712,10 @@ const docTemplate = `{
                     "description": "email",
                     "type": "string"
                 },
+                "external_id": {
+                    "description": "external id of the generic connector",
+                    "type": "string"
+                },
                 "rank": {
                     "description": "rank",
                     "type": "integer"
