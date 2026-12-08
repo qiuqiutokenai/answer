@@ -11295,6 +11295,10 @@ const docTemplate = `{
                 "display_name": {
                     "type": "string"
                 },
+                "external_id": {
+                    "description": "external id of the generic connector; only set for admin viewers",
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -13090,6 +13094,10 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "display_name": {
+                    "type": "string"
+                },
+                "external_id": {
+                    "description": "external id of the generic connector; only set for admin viewers",
                     "type": "string"
                 },
                 "id": {

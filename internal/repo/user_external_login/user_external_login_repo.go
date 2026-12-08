@@ -29,6 +29,7 @@ import (
 	"github.com/apache/answer/internal/base/reason"
 	"github.com/apache/answer/internal/entity"
 	"github.com/apache/answer/internal/schema"
+	usercommon "github.com/apache/answer/internal/service/user_common"
 	"github.com/apache/answer/internal/service/user_external_login"
 	"github.com/segmentfault/pacman/errors"
 )
@@ -42,6 +43,11 @@ func NewUserExternalLoginRepo(data *data.Data) user_external_login.UserExternalL
 	return &userExternalLoginRepo{
 		data: data,
 	}
+}
+
+// ProvideUserCommonExternalLoginRepo adapts the connector repo for admin-only external id lookup.
+func ProvideUserCommonExternalLoginRepo(repo user_external_login.UserExternalLoginRepo) usercommon.UserExternalLoginRepo {
+	return repo.(usercommon.UserExternalLoginRepo)
 }
 
 // AddUserExternalLogin add external login information

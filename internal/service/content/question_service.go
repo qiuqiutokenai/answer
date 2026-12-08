@@ -1701,11 +1701,14 @@ func (qs *QuestionService) AdminQuestionPage(
 	if err != nil {
 		return nil, err
 	}
+	users := make([]*schema.UserBasicInfo, 0, len(list))
 	for _, item := range list {
 		if u, ok := userInfoMap[item.UserID]; ok {
 			item.UserInfo = u
+			users = append(users, u)
 		}
 	}
+	qs.userCommon.AttachAdminConnectorExternalID(ctx, req.LoginUserID, users...)
 	return pager.NewPageModel(count, list), nil
 }
 
@@ -1735,14 +1738,17 @@ func (qs *QuestionService) AdminAnswerPage(ctx context.Context, req *schema.Admi
 		return nil, err
 	}
 
+	users := make([]*schema.UserBasicInfo, 0, len(answerResp))
 	for _, item := range answerResp {
 		if q, ok := questionMaps[item.QuestionID]; ok {
 			item.QuestionInfo.Title = q.Title
 		}
 		if u, ok := userInfoMap[item.UserID]; ok {
 			item.UserInfo = u
+			users = append(users, u)
 		}
 	}
+	qs.userCommon.AttachAdminConnectorExternalID(ctx, req.LoginUserID, users...)
 	return pager.NewPageModel(count, answerResp), nil
 }
 

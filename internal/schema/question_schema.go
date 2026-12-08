@@ -423,6 +423,8 @@ type QuestionPageRespOperator struct {
 	DisplayName string `json:"display_name"`
 	Status      string `json:"status"`
 	Avatar      string `json:"avatar"`
+	// external id of the generic connector; only set for admin viewers
+	ExternalID  string `json:"external_id,omitempty"`
 }
 
 type AdminQuestionPageReq struct {

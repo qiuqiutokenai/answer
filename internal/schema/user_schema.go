@@ -380,6 +380,8 @@ type UserBasicInfo struct {
 	Language       string `json:"language"`
 	Status         string `json:"status"`
 	SuspendedUntil int64  `json:"suspended_until"`
+	// external id of the generic connector; only set for admin viewers
+	ExternalID     string `json:"external_id,omitempty"`
 }
 
 type GetOtherUserInfoByUsernameReq struct {

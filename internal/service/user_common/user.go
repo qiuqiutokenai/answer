@@ -63,12 +63,18 @@ type UserRepo interface {
 	IsAvatarFileUsed(ctx context.Context, filePath string) (bool, error)
 }
 
+// UserExternalLoginRepo loads connector bindings for admin-only display.
+type UserExternalLoginRepo interface {
+	GetByUserIDs(ctx context.Context, userIDs []string) ([]*entity.UserExternalLogin, error)
+}
+
 // UserCommon user service
 type UserCommon struct {
 	userRepo              UserRepo
 	userRoleService       *role.UserRoleRelService
 	authService           *auth.AuthService
 	siteInfoCommonService siteinfo_common.SiteInfoCommonService
+	userExternalLoginRepo UserExternalLoginRepo
 }
 
 func NewUserCommon(
@@ -76,12 +82,14 @@ func NewUserCommon(
 	userRoleService *role.UserRoleRelService,
 	authService *auth.AuthService,
 	siteInfoCommonService siteinfo_common.SiteInfoCommonService,
+	userExternalLoginRepo UserExternalLoginRepo,
 ) *UserCommon {
 	return &UserCommon{
 		userRepo:              userRepo,
 		userRoleService:       userRoleService,
 		authService:           authService,
 		siteInfoCommonService: siteInfoCommonService,
+		userExternalLoginRepo: userExternalLoginRepo,
 	}
 }
 

@@ -101,6 +101,7 @@ var ProviderSetRepo = wire.NewSet(
 	role.NewRolePowerRelRepo,
 	role.NewPowerRepo,
 	user_external_login.NewUserExternalLoginRepo,
+	user_external_login.ProvideUserCommonExternalLoginRepo,
 	plugin_config.NewPluginConfigRepo,
 	user_notification_config.NewUserNotificationConfigRepo,
 	limit.NewRateLimitRepo,

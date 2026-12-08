@@ -335,6 +335,8 @@ func (qs *QuestionCommon) Info(ctx context.Context, questionID string, loginUser
 	resp.UserInfo = userInfoMap[questionInfo.UserID]
 	resp.UpdateUserInfo = userInfoMap[questionInfo.LastEditUserID]
 	resp.LastAnsweredUserInfo = userInfoMap[resp.LastAnsweredUserID]
+	qs.userCommon.AttachAdminConnectorExternalID(ctx, loginUserID,
+		resp.UserInfo, resp.UpdateUserInfo, resp.LastAnsweredUserInfo)
 	if len(loginUserID) == 0 {
 		return resp, nil
 	}
@@ -461,6 +463,13 @@ func (qs *QuestionCommon) FormatQuestionsPage(
 			}
 		}
 	}
+	externalIDs := qs.userCommon.AdminConnectorExternalIDs(ctx, loginUserID, userIDs)
+	for _, item := range formattedQuestions {
+		if item.Operator == nil {
+			continue
+		}
+		item.Operator.ExternalID = externalIDs[item.Operator.ID]
+	}
 	return formattedQuestions, nil
 }
 
@@ -485,12 +494,15 @@ func (qs *QuestionCommon) FormatQuestions(ctx context.Context, questionList []*e
 		return list, err
 	}
 
+	users := make([]*schema.UserBasicInfo, 0)
 	for _, item := range list {
 		item.Tags = tagsMap[item.ID]
 		item.UserInfo = userInfoMap[item.UserID]
 		item.UpdateUserInfo = userInfoMap[item.LastEditUserID]
 		item.LastAnsweredUserInfo = userInfoMap[item.LastAnsweredUserID]
+		users = append(users, item.UserInfo, item.UpdateUserInfo, item.LastAnsweredUserInfo)
 	}
+	qs.userCommon.AttachAdminConnectorExternalID(ctx, loginUserID, users...)
 	if loginUserID == "" {
 		return list, nil
 	}

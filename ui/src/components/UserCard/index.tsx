@@ -101,6 +101,9 @@ const Index: FC<Props> = ({
             {formatCount(data?.rank)}
           </span>
         </div>
+        {data?.external_id ? (
+          <span className="text-break font-monospace">{data.external_id}</span>
+        ) : null}
         {time &&
           (isLogged ? (
             <Link to={timelinePath}>

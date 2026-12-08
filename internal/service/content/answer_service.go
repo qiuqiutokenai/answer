@@ -598,6 +598,7 @@ func (as *AnswerService) Get(ctx context.Context, answerID, loginUserID string, 
 	if ok {
 		info.UpdateUserInfo = userInfoMap[answerInfo.LastEditUserID]
 	}
+	as.userCommon.AttachAdminConnectorExternalID(ctx, loginUserID, info.UserInfo, info.UpdateUserInfo)
 
 	if loginUserID == "" {
 		return info, questionInfo, has, nil
@@ -733,10 +734,13 @@ func (as *AnswerService) SearchFormatInfo(ctx context.Context, answers []*entity
 	if err != nil {
 		return list, err
 	}
+	users := make([]*schema.UserBasicInfo, 0, len(list)*2)
 	for _, item := range list {
 		item.UserInfo = userInfoMap[item.UserID]
 		item.UpdateUserInfo = userInfoMap[item.UpdateUserID]
+		users = append(users, item.UserInfo, item.UpdateUserInfo)
 	}
+	as.userCommon.AttachAdminConnectorExternalID(ctx, req.UserID, users...)
 	if len(req.UserID) == 0 {
 		return list, nil
 	}

@@ -83,6 +83,12 @@ const Index: FC<Props> = ({
         </>
       )}
 
+      {data?.external_id ? (
+        <span className="me-1 text-break font-monospace">
+          {data.external_id}
+        </span>
+      ) : null}
+
       {showReputation && (
         <span className="fw-bold" title="Reputation">
           {formatCount(data?.rank)}

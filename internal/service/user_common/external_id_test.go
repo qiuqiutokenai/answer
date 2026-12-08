@@ -17,7 +17,7 @@
  * under the License.
  */
 
-package user_admin
+package usercommon
 
 import (
 	"testing"
@@ -31,13 +31,13 @@ func TestConnectorBasicExternalIDs(t *testing.T) {
 	older := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
 	newer := older.Add(time.Hour)
 
-	got := connectorBasicExternalIDs([]*entity.UserExternalLogin{
+	got := ConnectorBasicExternalIDs([]*entity.UserExternalLogin{
 		nil,
 		{UserID: "1", Provider: "github", ExternalID: "gh-1", UpdatedAt: newer},
-		{UserID: "1", Provider: connectorBasicProvider, ExternalID: "basic-old", UpdatedAt: older},
-		{UserID: "1", Provider: connectorBasicProvider, ExternalID: "basic-new", UpdatedAt: newer},
-		{UserID: "2", Provider: connectorBasicProvider, ExternalID: "", UpdatedAt: newer},
-		{UserID: "3", Provider: connectorBasicProvider, ExternalID: "basic-3", UpdatedAt: older},
+		{UserID: "1", Provider: ConnectorBasicProvider, ExternalID: "basic-old", UpdatedAt: older},
+		{UserID: "1", Provider: ConnectorBasicProvider, ExternalID: "basic-new", UpdatedAt: newer},
+		{UserID: "2", Provider: ConnectorBasicProvider, ExternalID: "", UpdatedAt: newer},
+		{UserID: "3", Provider: ConnectorBasicProvider, ExternalID: "basic-3", UpdatedAt: older},
 	})
 
 	assert.Equal(t, map[string]string{
