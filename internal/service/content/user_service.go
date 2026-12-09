@@ -400,13 +400,45 @@ func (us *UserService) validateAvatarInfo(
 	if err != nil {
 		return nil, err
 	}
-	if fileRecord == nil || fileRecord.UserID != userID || fileRecord.Source != string(plugin.UserAvatar) {
+	if fileRecord == nil {
+		if us.recordUntrackedStorageAvatar(ctx, userID, newAvatar.Custom) {
+			return nil, nil
+		}
+		return append(errFields, &validator.FormErrorField{
+			ErrorField: "avatar",
+			ErrorMsg:   reason.UserSetAvatar,
+		}), errors.BadRequest(reason.UserSetAvatar)
+	}
+	if fileRecord.UserID != userID || fileRecord.Source != string(plugin.UserAvatar) {
 		return append(errFields, &validator.FormErrorField{
 			ErrorField: "avatar",
 			ErrorMsg:   reason.UserSetAvatar,
 		}), errors.BadRequest(reason.UserSetAvatar)
 	}
 	return nil, nil
+}
+
+// recordUntrackedStorageAvatar accepts an avatar URL that a storage plugin
+// already uploaded before a file record was written, and records it for this user.
+func (us *UserService) recordUntrackedStorageAvatar(ctx context.Context, userID, rawURL string) bool {
+	if !storagePluginEnabled() {
+		return false
+	}
+	filePath, ok := file_record.AvatarObjectPath(rawURL)
+	if !ok {
+		return false
+	}
+	us.fileRecordService.AddFileRecord(ctx, userID, filePath, rawURL, string(plugin.UserAvatar))
+	return true
+}
+
+func storagePluginEnabled() bool {
+	enabled := false
+	_ = plugin.CallStorage(func(plugin.Storage) error {
+		enabled = true
+		return nil
+	})
+	return enabled
 }
 
 func (us *UserService) cleanUpRemovedAvatar(

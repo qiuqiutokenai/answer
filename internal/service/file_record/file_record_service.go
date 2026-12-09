@@ -182,9 +182,15 @@ func (fs *FileRecordService) DeleteAndMoveFileRecord(ctx context.Context, fileRe
 		return fmt.Errorf("delete file record error: %v", err)
 	}
 
-	// Move the file to the deleted directory
+	// Move the file to the deleted directory. Object-storage avatars have no local file.
 	oldFilename := filepath.Base(fileRecord.FilePath)
 	oldFilePath := filepath.Join(fs.serviceConfig.UploadPath, fileRecord.FilePath)
+	if _, statErr := os.Stat(oldFilePath); os.IsNotExist(statErr) {
+		log.Debugf("delete file record without local file: %s", fileRecord.FileURL)
+		return nil
+	} else if statErr != nil {
+		return fmt.Errorf("stat file error: %v", statErr)
+	}
 	deletedPath := filepath.Join(fs.serviceConfig.UploadPath, constant.DeletedSubPath, oldFilename)
 
 	if err := writer.MoveFile(oldFilePath, deletedPath); err != nil {

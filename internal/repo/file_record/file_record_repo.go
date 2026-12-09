@@ -93,7 +93,7 @@ func (fr *fileRecordRepo) GetFileRecordByURL(ctx context.Context, fileURL string
 		return
 	}
 	if !exists {
-		return
+		return nil, nil
 	}
 	return record, nil
 }

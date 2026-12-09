@@ -106,6 +106,9 @@ func (us *uploaderService) UploadAvatarFile(ctx *gin.Context, userID string) (ur
 		return "", err
 	}
 	if len(url) > 0 {
+		// Object storage keeps the file remotely. Record the returned URL so
+		// profile save can prove this user uploaded it as an avatar.
+		us.fileRecordService.AddFileRecord(ctx, userID, pluginAvatarRecordPath(url), url, string(plugin.UserAvatar))
 		return url, nil
 	}
 
@@ -361,6 +364,21 @@ func (us *uploaderService) uploadAttachmentFile(ctx *gin.Context, file *multipar
 	downloadPath := strings.TrimSuffix(fileSubPath, filepath.Ext(fileSubPath)) + "/" + originalFilename
 	downloadUrl = fmt.Sprintf("%s/uploads/%s", siteGeneral.SiteUrl, downloadPath)
 	return downloadUrl, nil
+}
+
+func pluginAvatarRecordPath(rawURL string) string {
+	if filePath, ok := file_record.AvatarObjectPath(rawURL); ok {
+		return filePath
+	}
+	name := path.Base(rawURL)
+	if name == "." || name == "/" || name == "" {
+		name = "remote"
+	}
+	filePath := path.Join(constant.AvatarSubPath, name)
+	if len(filePath) > 256 {
+		filePath = filePath[:256]
+	}
+	return filePath
 }
 
 func (us *uploaderService) tryToUploadByPlugin(ctx *gin.Context, source plugin.UploadSource) (
